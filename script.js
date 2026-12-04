@@ -30,7 +30,7 @@ let lastShown = null;
 
 // WMO weather code groups (table 1 of the project statement)
 const WEATHER_CODES = [
-  { codes: [0], text: "صاف", icon: "☀️" },
+  { codes: [0], text: "صاف", icon: "☀️", nightIcon: "🌙" },
   { codes: [1, 2], text: "کمی ابری", icon: "⛅" },
   { codes: [3], text: "ابری", icon: "☁️" },
   { codes: [45, 48], text: "مه", icon: "🌫️" },
@@ -43,9 +43,13 @@ const WEATHER_CODES = [
 ];
 
 // returns the persian text and icon of a weather code, used by both card types
-function describeWeather(code) {
+// (at night the group's nightIcon is used if it has one)
+function describeWeather(code, isNight = false) {
   const group = WEATHER_CODES.find((g) => g.codes.includes(code));
-  return group || { text: "نامشخص", icon: "❔" };
+  if (!group) {
+    return { text: "نامشخص", icon: "❔" };
+  }
+  return { text: group.text, icon: isNight && group.nightIcon ? group.nightIcon : group.icon };
 }
 
 // shows a message on the page (type is "error" or "info")
@@ -215,7 +219,7 @@ function render(place, data, info) {
 function renderCurrent(place, data, info) {
   const current = data.current;
   const units = data.current_units;
-  const weather = describeWeather(current.weather_code);
+  const weather = describeWeather(current.weather_code, current.is_day === 0);
   const region = [place.admin1, place.country].filter(Boolean).join("، ");
 
   let note = "";
