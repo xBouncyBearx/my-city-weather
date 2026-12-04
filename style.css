@@ -391,3 +391,10 @@ body {
     text-align: left;
   }
 }
+
+/* note under the card when the data comes from localStorage */
+.data-note {
+  margin: 14px 0 0;
+  font-size: 0.85rem;
+  opacity: 0.9;
+}

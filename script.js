@@ -2,6 +2,10 @@
 const GEO_URL = "https://geocoding-api.open-meteo.com/v1/search";
 const FORECAST_URL = "https://api.open-meteo.com/v1/forecast";
 
+// cached weather is reused if it's younger than 30 minutes
+const CACHE_PREFIX = "weather_";
+const CACHE_MAX_AGE = 30 * 60 * 1000;
+
 const form = document.getElementById("search-form");
 const cityInput = document.getElementById("city-input");
 const searchBtn = document.getElementById("search-btn");
@@ -119,10 +123,44 @@ async function fetchWeather(place) {
   return response.json();
 }
 
-// gets the weather of a place and renders it
+// cache key comes from the coordinates, so "تبریز" and "Tabriz" share one entry
+function cacheKey(place) {
+  return CACHE_PREFIX + place.latitude.toFixed(2) + "_" + place.longitude.toFixed(2);
+}
+
+// reads a cached response ({ savedAt, data }) or null
+function readCache(key) {
+  try {
+    return JSON.parse(localStorage.getItem(key));
+  } catch (err) {
+    return null;
+  }
+}
+
+// saves a forecast response together with the time it was received
+function saveCache(key, data) {
+  localStorage.setItem(key, JSON.stringify({ savedAt: Date.now(), data }));
+}
+
+// turns a saved time into a short "x minutes ago" text
+function agoText(savedAt) {
+  const minutes = Math.floor((Date.now() - savedAt) / 60000);
+  return minutes < 1 ? "کمتر از یک دقیقه پیش" : `${minutes} دقیقه پیش`;
+}
+
+// shows the weather of a place, from the cache if it is still fresh
 async function showWeather(place) {
+  const key = cacheKey(place);
+  const cached = readCache(key);
+  if (cached && Date.now() - cached.savedAt < CACHE_MAX_AGE) {
+    clearMessage();
+    render(place, cached.data, { fromCache: true, savedAt: cached.savedAt });
+    return;
+  }
+
   showMessage("در حال دریافت وضعیت هوا...", "info");
   const data = await fetchWeather(place);
+  saveCache(key, data);
   clearMessage();
   render(place, data, {});
 }
@@ -146,6 +184,9 @@ function renderCurrent(place, data, info) {
   const region = [place.admin1, place.country].filter(Boolean).join("، ");
 
   let note = "";
+  if (info.fromCache) {
+    note = `<p class="data-note">این داده از حافظه‌ی موقت آمده و ${agoText(info.savedAt)} گرفته شده است.</p>`;
+  }
 
   currentCard.innerHTML = `
     <div class="current-top">
