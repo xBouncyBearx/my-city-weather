@@ -1,11 +1,33 @@
 // Open-Meteo endpoints
 const GEO_URL = "https://geocoding-api.open-meteo.com/v1/search";
+const FORECAST_URL = "https://api.open-meteo.com/v1/forecast";
 
 const form = document.getElementById("search-form");
 const cityInput = document.getElementById("city-input");
 const searchBtn = document.getElementById("search-btn");
 const messageBox = document.getElementById("message");
 const resultsList = document.getElementById("results");
+const currentCard = document.getElementById("current");
+
+// WMO weather code groups (table 1 of the project statement)
+const WEATHER_CODES = [
+  { codes: [0], text: "صاف", icon: "☀️" },
+  { codes: [1, 2], text: "کمی ابری", icon: "⛅" },
+  { codes: [3], text: "ابری", icon: "☁️" },
+  { codes: [45, 48], text: "مه", icon: "🌫️" },
+  { codes: [51, 53, 55, 56, 57], text: "نم‌نم باران", icon: "🌦️" },
+  { codes: [61, 63, 65, 66, 67], text: "باران", icon: "🌧️" },
+  { codes: [71, 73, 75, 77], text: "برف", icon: "🌨️" },
+  { codes: [80, 81, 82], text: "رگبار باران", icon: "☔" },
+  { codes: [85, 86], text: "رگبار برف", icon: "❄️" },
+  { codes: [95, 96, 99], text: "رعد و برق", icon: "⛈️" },
+];
+
+// returns the persian text and icon of a weather code, used by both card types
+function describeWeather(code) {
+  const group = WEATHER_CODES.find((g) => g.codes.includes(code));
+  return group || { text: "نامشخص", icon: "❔" };
+}
 
 // shows a message on the page (type is "error" or "info")
 function showMessage(text, type = "error") {
@@ -48,7 +70,7 @@ async function searchCity(city) {
 
     clearMessage();
     if (data.results.length === 1) {
-      showMessage("شهر پیدا شد: " + placeLabel(data.results[0]), "info");
+      await showWeather(data.results[0]);
     } else {
       showResults(data.results);
     }
@@ -78,11 +100,73 @@ function hideResults() {
   resultsList.innerHTML = "";
   resultsList.classList.add("hidden");
 }
-
-// called when the user picks a place from the list
-function selectPlace(place) {
+// loads the weather of a place picked from the list (no new geocoding request)
+async function selectPlace(place) {
   hideResults();
-  showMessage("شهر انتخاب شد: " + placeLabel(place), "info");
+  setLoading(true);
+  try {
+    await showWeather(place);
+  } finally {
+    setLoading(false);
+  }
+}
+
+// requests current weather and the 7 day forecast for a place
+async function fetchWeather(place) {
+  const url = `${FORECAST_URL}?latitude=${place.latitude}&longitude=${place.longitude}&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=7`;
+  const response = await fetch(url);
+  return response.json();
+}
+
+// gets the weather of a place and renders it
+async function showWeather(place) {
+  showMessage("در حال دریافت وضعیت هوا...", "info");
+  const data = await fetchWeather(place);
+  clearMessage();
+  render(place, data, {});
+}
+
+// rounds a temperature and adds the unit
+function formatTemp(celsius) {
+  return Math.round(celsius) + "°C";
+}
+
+// draws everything for a place: current card and forecast cards
+function render(place, data, info) {
+  renderCurrent(place, data, info);
+}
+
+// fills the big card with the current weather
+function renderCurrent(place, data, info) {
+  const current = data.current;
+  const units = data.current_units;
+  const weather = describeWeather(current.weather_code);
+  const region = [place.admin1, place.country].filter(Boolean).join("، ");
+
+  let note = "";
+
+  currentCard.innerHTML = `
+    <div class="current-top">
+      <div>
+        <h2 class="city-name">${place.name}</h2>
+        <p class="city-country">${region}</p>
+      </div>
+      <span class="current-icon">${weather.icon}</span>
+    </div>
+    <p class="current-temp"><span class="ltr">${formatTemp(current.temperature_2m)}</span></p>
+    <p class="current-desc">${weather.text}</p>
+    <div class="current-details">
+      <div><span>دمای احساسی</span><strong class="ltr">${formatTemp(current.apparent_temperature)}</strong></div>
+      <div><span>رطوبت</span><strong class="ltr">${current.relative_humidity_2m}${units.relative_humidity_2m}</strong></div>
+      <div><span>سرعت باد</span><strong class="ltr">${current.wind_speed_10m} ${units.wind_speed_10m}</strong></div>
+    </div>
+    ${note}
+  `;
+
+  // day/night look is only a css class, the colors live in style.css
+  currentCard.classList.toggle("day", current.is_day === 1);
+  currentCard.classList.toggle("night", current.is_day === 0);
+  currentCard.classList.remove("hidden");
 }
 
 // handles the search form (button click or Enter), page is not reloaded

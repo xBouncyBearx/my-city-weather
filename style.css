@@ -165,3 +165,98 @@ body {
   color: var(--primary-dark);
   background: var(--primary-soft);
 }
+
+/* keeps numbers with units (like -3°C) in ltr order inside rtl text */
+.ltr {
+  display: inline-block;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+/* big card of the current weather */
+.current-card {
+  margin-top: 20px;
+  padding: 24px;
+  color: #fff;
+  border-radius: var(--radius);
+  box-shadow: 0 12px 30px rgba(49, 73, 201, 0.25);
+  transition: background 0.4s;
+}
+
+/* day background, the class is set from is_day */
+.current-card.day {
+  background: linear-gradient(155deg, #6cb8ff 0%, #4a7cf0 55%, #5b5bd6 100%);
+}
+
+/* night background */
+.current-card.night {
+  background: linear-gradient(155deg, #0f172a 0%, #1e2a4a 55%, #3b2f63 100%);
+}
+
+/* city name on one side and weather icon on the other */
+.current-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+/* city name */
+.city-name {
+  margin: 0;
+  font-size: 1.6rem;
+}
+
+/* province and country under the city name */
+.city-country {
+  margin: 2px 0 0;
+  opacity: 0.85;
+}
+
+/* large weather icon */
+.current-icon {
+  font-size: 3.5rem;
+  line-height: 1;
+}
+
+/* current temperature */
+.current-temp {
+  margin: 12px 0 0;
+  font-size: 3.2rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+/* persian weather description */
+.current-desc {
+  margin: 0 0 16px;
+  font-size: 1.2rem;
+}
+
+/* feels like, humidity and wind in three columns */
+.current-details {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+/* box of each detail */
+.current-details div {
+  padding: 10px;
+  text-align: center;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 12px;
+}
+
+/* detail title */
+.current-details span {
+  display: block;
+  font-size: 0.85rem;
+  opacity: 0.85;
+}
+
+/* detail value */
+.current-details strong {
+  font-size: 1.1rem;
+}
