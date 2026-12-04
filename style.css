@@ -1,0 +1,132 @@
+/* colors and shared values used across the page */
+:root {
+  --bg-top: #e7eefb;
+  --bg-bottom: #f8f4ee;
+  --text: #1c2536;
+  --muted: #6b7689;
+  --card: #ffffff;
+  --border: #dbe2ee;
+  --primary: #4361ee;
+  --primary-dark: #3149c9;
+  --primary-soft: #eef1fe;
+  --warm: #f0803c;
+  --cool: #4895ef;
+  --error-bg: #fff1f0;
+  --error-text: #c92a2a;
+  --error-line: #f03e3e;
+  --info-bg: #eef1fe;
+  --info-text: #3149c9;
+  --shadow: 0 4px 14px rgba(28, 37, 54, 0.07);
+  --radius: 16px;
+}
+
+/* padding and border are counted inside the width, helps avoid overflow */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* base font and background of the page (rtl is set on the html tag) */
+body {
+  margin: 0;
+  font-family: "Vazirmatn", Tahoma, sans-serif;
+  min-height: 100vh;
+  background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%) fixed;
+  color: var(--text);
+  line-height: 1.6;
+}
+
+/* centered main column */
+.container {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 24px 16px 40px;
+}
+
+/* page title */
+.page-header h1 {
+  margin: 0 0 20px;
+  text-align: center;
+  font-size: 2rem;
+  color: var(--primary-dark);
+  letter-spacing: -0.5px;
+}
+
+/* search form: text box and button in one row */
+.search-form {
+  display: flex;
+  gap: 10px;
+}
+
+/* city text box takes the remaining width */
+.search-form input {
+  flex: 1;
+  min-width: 0;
+  padding: 12px 14px;
+  font: inherit;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+
+/* focus ring for the text box */
+.search-form input:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 4px rgba(67, 97, 238, 0.15);
+}
+
+/* search button */
+.search-form button {
+  padding: 12px 22px;
+  font: inherit;
+  font-weight: 500;
+  color: #fff;
+  background: var(--primary);
+  border: none;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(67, 97, 238, 0.3);
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+/* darker button on hover */
+.search-form button:hover {
+  background: var(--primary-dark);
+}
+
+/* disabled look while waiting for the response */
+.search-form button:disabled {
+  background: #a5b0c4;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+/* helper class for hiding elements from js */
+.hidden {
+  display: none !important;
+}
+
+/* message area that is used instead of alert() */
+.message {
+  margin-top: 16px;
+  padding: 12px 16px;
+  border-right: 4px solid transparent;
+  border-radius: 10px;
+}
+
+/* red style for errors */
+.message.error {
+  background: var(--error-bg);
+  color: var(--error-text);
+  border-right-color: var(--error-line);
+}
+
+/* blue style for loading / info messages */
+.message.info {
+  background: var(--info-bg);
+  color: var(--info-text);
+  border-right-color: var(--primary);
+}
