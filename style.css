@@ -409,3 +409,26 @@ body {
   background: #ffd43b;
   border-radius: 999px;
 }
+
+/* celsius / fahrenheit switch row */
+.unit-switch {
+  margin-top: 12px;
+  text-align: left;
+}
+
+/* unit switch button */
+.unit-btn {
+  padding: 6px 14px;
+  font: inherit;
+  font-size: 0.9rem;
+  color: var(--primary);
+  background: transparent;
+  border: 1px solid var(--primary);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+/* light background on hover */
+.unit-btn:hover {
+  background: var(--primary-soft);
+}

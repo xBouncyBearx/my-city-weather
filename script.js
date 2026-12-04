@@ -8,6 +8,8 @@ const CACHE_MAX_AGE = 30 * 60 * 1000;
 
 const NETWORK_ERROR = "ارتباط با سرویس برقرار نشد. اتصال اینترنت را بررسی کنید و دوباره تلاش کنید.";
 
+const UNIT_KEY = "temp_unit";
+
 const form = document.getElementById("search-form");
 const cityInput = document.getElementById("city-input");
 const searchBtn = document.getElementById("search-btn");
@@ -15,6 +17,12 @@ const messageBox = document.getElementById("message");
 const resultsList = document.getElementById("results");
 const currentCard = document.getElementById("current");
 const forecastBox = document.getElementById("forecast");
+const unitBtn = document.getElementById("unit-btn");
+
+// "C" or "F", kept in localStorage so it survives a reload
+let unit = localStorage.getItem(UNIT_KEY) === "F" ? "F" : "C";
+// last rendered data, so switching unit can redraw without a new request
+let lastShown = null;
 
 // WMO weather code groups (table 1 of the project statement)
 const WEATHER_CODES = [
@@ -185,13 +193,15 @@ async function showWeather(place) {
   }
 }
 
-// rounds a temperature and adds the unit
+// converts a celsius value from the api to the selected unit
 function formatTemp(celsius) {
-  return Math.round(celsius) + "°C";
+  const value = unit === "F" ? celsius * 9 / 5 + 32 : celsius;
+  return Math.round(value) + "°" + unit;
 }
 
 // draws everything for a place: current card and forecast cards
 function render(place, data, info) {
+  lastShown = { place, data, info };
   renderCurrent(place, data, info);
   renderForecast(data.daily);
 }
@@ -262,6 +272,21 @@ function renderForecast(daily) {
   forecastBox.classList.remove("hidden");
 }
 
+// sets the unit button text based on the current unit
+function updateUnitButton() {
+  unitBtn.textContent = unit === "C" ? "نمایش به فارنهایت" : "نمایش به سلسیوس";
+}
+
+// switches the unit and redraws from the data we already have
+unitBtn.addEventListener("click", () => {
+  unit = unit === "C" ? "F" : "C";
+  localStorage.setItem(UNIT_KEY, unit);
+  updateUnitButton();
+  if (lastShown) {
+    render(lastShown.place, lastShown.data, lastShown.info);
+  }
+});
+
 // handles the search form (button click or Enter), page is not reloaded
 form.addEventListener("submit", (e) => {
   e.preventDefault();
@@ -273,3 +298,5 @@ form.addEventListener("submit", (e) => {
   clearMessage();
   searchCity(city);
 });
+
+updateUnitButton();
