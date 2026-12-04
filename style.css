@@ -398,3 +398,14 @@ body {
   font-size: 0.85rem;
   opacity: 0.9;
 }
+
+/* "old data" label, shown when the request failed and cached data is used */
+.stale-badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 2px 10px;
+  font-weight: 500;
+  color: #5c3c00;
+  background: #ffd43b;
+  border-radius: 999px;
+}

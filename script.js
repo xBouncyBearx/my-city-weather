@@ -6,6 +6,8 @@ const FORECAST_URL = "https://api.open-meteo.com/v1/forecast";
 const CACHE_PREFIX = "weather_";
 const CACHE_MAX_AGE = 30 * 60 * 1000;
 
+const NETWORK_ERROR = "ارتباط با سرویس برقرار نشد. اتصال اینترنت را بررسی کنید و دوباره تلاش کنید.";
+
 const form = document.getElementById("search-form");
 const cityInput = document.getElementById("city-input");
 const searchBtn = document.getElementById("search-btn");
@@ -65,6 +67,9 @@ async function searchCity(city) {
   try {
     const url = `${GEO_URL}?name=${encodeURIComponent(city)}&count=5&language=fa`;
     const response = await fetch(url);
+    if (!response.ok) {
+      throw new Error("geocoding failed: " + response.status);
+    }
     const data = await response.json();
 
     // the api answers 200 even if nothing is found, only "results" is missing
@@ -79,6 +84,8 @@ async function searchCity(city) {
     } else {
       showResults(data.results);
     }
+  } catch (err) {
+    showMessage(NETWORK_ERROR);
   } finally {
     setLoading(false);
   }
@@ -120,6 +127,9 @@ async function selectPlace(place) {
 async function fetchWeather(place) {
   const url = `${FORECAST_URL}?latitude=${place.latitude}&longitude=${place.longitude}&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=7`;
   const response = await fetch(url);
+  if (!response.ok) {
+    throw new Error("forecast failed: " + response.status);
+  }
   return response.json();
 }
 
@@ -159,10 +169,20 @@ async function showWeather(place) {
   }
 
   showMessage("در حال دریافت وضعیت هوا...", "info");
-  const data = await fetchWeather(place);
-  saveCache(key, data);
-  clearMessage();
-  render(place, data, {});
+  try {
+    const data = await fetchWeather(place);
+    saveCache(key, data);
+    clearMessage();
+    render(place, data, {});
+  } catch (err) {
+    // request failed, fall back to older cached data if there is any
+    if (cached) {
+      showMessage("دریافت اطلاعات جدید ممکن نشد. آخرین داده‌ی ذخیره شده نمایش داده می‌شود.");
+      render(place, cached.data, { stale: true, savedAt: cached.savedAt });
+    } else {
+      showMessage(NETWORK_ERROR);
+    }
+  }
 }
 
 // rounds a temperature and adds the unit
@@ -186,6 +206,9 @@ function renderCurrent(place, data, info) {
   let note = "";
   if (info.fromCache) {
     note = `<p class="data-note">این داده از حافظه‌ی موقت آمده و ${agoText(info.savedAt)} گرفته شده است.</p>`;
+  }
+  if (info.stale) {
+    note = `<p class="data-note"><span class="stale-badge">داده‌ی قدیمی</span> ${agoText(info.savedAt)} گرفته شده است.</p>`;
   }
 
   currentCard.innerHTML = `
