@@ -8,6 +8,7 @@ const searchBtn = document.getElementById("search-btn");
 const messageBox = document.getElementById("message");
 const resultsList = document.getElementById("results");
 const currentCard = document.getElementById("current");
+const forecastBox = document.getElementById("forecast");
 
 // WMO weather code groups (table 1 of the project statement)
 const WEATHER_CODES = [
@@ -134,6 +135,7 @@ function formatTemp(celsius) {
 // draws everything for a place: current card and forecast cards
 function render(place, data, info) {
   renderCurrent(place, data, info);
+  renderForecast(data.daily);
 }
 
 // fills the big card with the current weather
@@ -167,6 +169,33 @@ function renderCurrent(place, data, info) {
   currentCard.classList.toggle("day", current.is_day === 1);
   currentCard.classList.toggle("night", current.is_day === 0);
   currentCard.classList.remove("hidden");
+}
+
+// builds one small card per day; daily is an object of arrays, day i is index i
+function renderForecast(daily) {
+  forecastBox.innerHTML = "";
+  daily.time.forEach((date, i) => {
+    const weather = describeWeather(daily.weather_code[i]);
+    // "T00:00" makes the date local, otherwise it is parsed as UTC
+    const dayName = i === 0
+      ? "امروز"
+      : new Date(date + "T00:00").toLocaleDateString("fa-IR", { weekday: "long" });
+    const rain = daily.precipitation_probability_max[i];
+
+    const card = document.createElement("div");
+    card.className = "day-card";
+    card.innerHTML = `
+      <h3>${dayName}</h3>
+      <span class="day-icon" title="${weather.text}">${weather.icon}</span>
+      <p class="day-temps">
+        <span class="max ltr" title="بیشترین دما">${formatTemp(daily.temperature_2m_max[i])}</span>
+        <span class="min ltr" title="کمترین دما">${formatTemp(daily.temperature_2m_min[i])}</span>
+      </p>
+      <p class="day-rain">بارش: <span class="ltr">${rain === null ? "-" : rain + "%"}</span></p>
+    `;
+    forecastBox.appendChild(card);
+  });
+  forecastBox.classList.remove("hidden");
 }
 
 // handles the search form (button click or Enter), page is not reloaded
