@@ -10,6 +10,9 @@ const NETWORK_ERROR = "ارتباط با سرویس برقرار نشد. اتص�
 
 const UNIT_KEY = "temp_unit";
 
+const RECENT_KEY = "recent_cities";
+const RECENT_LIMIT = 5;
+
 const form = document.getElementById("search-form");
 const cityInput = document.getElementById("city-input");
 const searchBtn = document.getElementById("search-btn");
@@ -18,6 +21,7 @@ const resultsList = document.getElementById("results");
 const currentCard = document.getElementById("current");
 const forecastBox = document.getElementById("forecast");
 const unitBtn = document.getElementById("unit-btn");
+const recentBox = document.getElementById("recent-cities");
 
 // "C" or "F", kept in localStorage so it survives a reload
 let unit = localStorage.getItem(UNIT_KEY) === "F" ? "F" : "C";
@@ -204,6 +208,7 @@ function render(place, data, info) {
   lastShown = { place, data, info };
   renderCurrent(place, data, info);
   renderForecast(data.daily);
+  addRecent(place);
 }
 
 // fills the big card with the current weather
@@ -272,6 +277,47 @@ function renderForecast(daily) {
   forecastBox.classList.remove("hidden");
 }
 
+// reads the recent cities list from localStorage
+function getRecent() {
+  try {
+    return JSON.parse(localStorage.getItem(RECENT_KEY)) || [];
+  } catch (err) {
+    return [];
+  }
+}
+
+// moves a place to the start of the recent list (no duplicates, max 5)
+function addRecent(place) {
+  const item = {
+    name: place.name,
+    admin1: place.admin1,
+    country: place.country,
+    latitude: place.latitude,
+    longitude: place.longitude,
+  };
+  const list = getRecent().filter((p) => cacheKey(p) !== cacheKey(item));
+  list.unshift(item);
+  localStorage.setItem(RECENT_KEY, JSON.stringify(list.slice(0, RECENT_LIMIT)));
+  renderRecent();
+}
+
+// shows recent cities as buttons; clicking one skips the geocoding request
+function renderRecent() {
+  recentBox.innerHTML = "";
+  getRecent().forEach((place) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "recent-btn";
+    btn.textContent = place.name;
+    btn.title = placeLabel(place);
+    btn.addEventListener("click", () => {
+      clearMessage();
+      selectPlace(place);
+    });
+    recentBox.appendChild(btn);
+  });
+}
+
 // sets the unit button text based on the current unit
 function updateUnitButton() {
   unitBtn.textContent = unit === "C" ? "نمایش به فارنهایت" : "نمایش به سلسیوس";
@@ -300,3 +346,4 @@ form.addEventListener("submit", (e) => {
 });
 
 updateUnitButton();
+renderRecent();

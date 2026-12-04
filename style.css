@@ -432,3 +432,35 @@ body {
 .unit-btn:hover {
   background: var(--primary-soft);
 }
+
+/* recent cities row under the search form */
+.recent-cities {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+/* no empty gap when there is no recent city yet */
+.recent-cities:empty {
+  display: none;
+}
+
+/* button of each recent city */
+.recent-btn {
+  padding: 6px 14px;
+  font: inherit;
+  font-size: 0.9rem;
+  color: var(--text);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+/* highlight on hover */
+.recent-btn:hover {
+  color: var(--primary-dark);
+  background: var(--primary-soft);
+  border-color: var(--primary);
+}
